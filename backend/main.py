@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from backend.database import fetch_all
 
 app = FastAPI(title="OpsGraph API")
 
@@ -7,11 +8,7 @@ def home():
     return {"message": "Welcome to OpsGraph"}
 @app.get("/suppliers")
 def get_suppliers():
-    return [
-        {"id": 1, "name": "Atlas Components", "status": "Active"},
-        {"id": 2, "name": "Pacific Materials", "status": "Delayed"},
-        {"id": 3, "name": "Nexus Manufacturing", "status": "Active"}
-    ]
+    return fetch_all("SELECT * FROM suppliers ORDER BY id")
 @app.get("/disruptions")
 def get_disruptions():
     suppliers = get_suppliers()
@@ -24,26 +21,8 @@ def get_disruptions():
     return disruptions
 @app.get("/purchase-orders")
 def get_purchase_orders():
-    return [
-        {
-            "id": "PO-1001",
-            "supplier_id": 1,
-            "part": "Hydraulic Pump",
-            "quantity": 100
-        },
-        {
-            "id": "PO-1002",
-            "supplier_id": 2,
-            "part": "Engine Sensor",
-            "quantity": 250
-        },
-        {
-            "id": "PO-1003",
-            "supplier_id": 2,
-            "part": "Control Module",
-            "quantity": 150
-        }
-    ]
+    return fetch_all("SELECT * FROM purchase_orders ORDER BY id")
+
 @app.get("/impact")
 def analyze_impact():
     disruptions = get_disruptions()
@@ -66,23 +45,8 @@ def analyze_impact():
     }
 @app.get("/inventory")
 def get_inventory():
-    return [
-        {
-            "part": "Hydraulic Pump",
-            "stock_on_hand": 200,
-            "daily_demand": 20
-        },
-        {
-            "part": "Engine Sensor",
-            "stock_on_hand": 100,
-            "daily_demand": 25
-        },
-        {
-            "part": "Control Module",
-            "stock_on_hand": 300,
-            "daily_demand": 20
-        }
-    ]
+    return fetch_all("SELECT * FROM inventory ORDER BY part")
+     
 @app.get("/risk")
 def analyze_risk():
     inventory = get_inventory()
