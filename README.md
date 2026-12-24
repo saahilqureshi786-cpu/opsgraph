@@ -1,4 +1,4 @@
-# OpsGraph — Intelligent Operations Control Tower
+# OpsGraph - Intelligent Operations Control Tower
 
 ## Product Vision
 
