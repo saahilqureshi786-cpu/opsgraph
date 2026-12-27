@@ -1,7 +1,18 @@
-from fastapi import FastAPI
+from backend.disruption_service import match_disruption
+from fastapi import FastAPI, HTTPException
 from backend.database import fetch_all
-
+from backend.ai_engine import extract_disruption
+from backend.schemas import SupplierEmail
+from ollama import ResponseError
+from httpx import HTTPError
 app = FastAPI(title="OpsGraph API")
+
+from backend.schemas import ReviewDecision
+from backend.review_service import (
+    create_review,
+    get_reviews,
+    record_decision
+)
 
 @app.get("/")
 def home():
@@ -91,3 +102,60 @@ def get_recommendations():
         })
 
     return recommendations
+
+@app.post("/ingest/email")
+def ingest_email(email: SupplierEmail):
+    try:
+        result = extract_disruption(email)
+        verification = match_disruption(result)
+
+        review = None
+
+        if result.is_disruption:
+            review = create_review(
+                email,
+                result,
+                verification
+            )
+
+        return {
+            "requires_review": result.is_disruption,
+            "extraction": result,
+            "verification": verification,
+            "review": review
+        }
+
+    except ValueError:
+        raise HTTPException(
+            status_code=502,
+            detail="AI extraction failed validation"
+        )
+
+    except (ConnectionError, HTTPError, ResponseError):
+        raise HTTPException(
+            status_code=503,
+            detail="Local AI service is unavailable"
+        )
+@app.get("/reviews")
+def list_reviews():
+    return get_reviews()
+
+
+@app.patch("/reviews/{review_id}")
+def decide_review(
+    review_id: int,
+    decision: ReviewDecision
+):
+    result = record_decision(
+        review_id,
+        decision.status,
+        decision.note
+    )
+
+    if result is None:
+        raise HTTPException(
+            status_code=409,
+            detail="No pending review found for this ID"
+        )
+
+    return result

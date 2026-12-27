@@ -1,9 +1,11 @@
+import ReviewQueue from './ReviewQueue'
+import EmailIntake from './EmailIntake'
 import { useEffect, useState } from 'react'
 import './App.css'
 
 type PurchaseOrder = {
   id: string
-  supplier_id: number
+  suppliers_id: number
   part: string
   quantity: number
 }
@@ -138,7 +140,11 @@ export default function App() {
             <p>{item.recommended_action}</p>
           </article>
         ))}
-      </section>
+            </section>
+
+      <EmailIntake />
+      <ReviewQueue />
     </main>
   )
 }
+
