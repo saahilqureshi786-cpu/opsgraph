@@ -1,3 +1,6 @@
+from backend.graph_service import build_dependency_graph
+from fastapi import Query
+from backend.simulation_service import simulate_disruption
 from backend.disruption_service import match_disruption
 from fastapi import FastAPI, HTTPException
 from backend.database import fetch_all
@@ -159,3 +162,27 @@ def decide_review(
         )
 
     return result
+@app.get("/dependency-graph")
+def get_dependency_graph():
+    return build_dependency_graph()
+@app.get("/simulate/{order_id}")
+def simulate_order(
+    order_id: str,
+    delay_days: int = Query(..., ge=0, le=365)
+):
+    try:
+        result = simulate_disruption(order_id, delay_days)
+
+        if result is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Purchase order not found"
+            )
+
+        return result
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        )

@@ -127,3 +127,51 @@ tbody tr:hover {
 .action-card p {
   color: #475569;
 }
+.scenario-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.scenario-form select {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.scenario-form button {
+  padding: 12px;
+  background: #1e3a5f;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.scenario-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.projection-row {
+  display: grid;
+  grid-template-columns: 65px 1fr 90px;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.projection-track {
+  background: #e2e8f0;
+  border-radius: 6px;
+  height: 16px;
+  overflow: hidden;
+}
+
+.projection-bar {
+  background: #2563eb;
+  height: 100%;
+  border-radius: 6px;
+}

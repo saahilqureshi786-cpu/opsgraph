@@ -1,3 +1,5 @@
+import DependencyGraph from './DependencyGraph'
+import ScenarioSimulator from './ScenarioSimulator'
 import ReviewQueue from './ReviewQueue'
 import EmailIntake from './EmailIntake'
 import { useEffect, useState } from 'react'
@@ -144,6 +146,8 @@ export default function App() {
 
       <EmailIntake />
       <ReviewQueue />
+      <ScenarioSimulator />
+      <DependencyGraph />
     </main>
   )
 }
